@@ -98,6 +98,23 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
 @keyframes fh{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
 .cel .pg{transform-box:fill-box;transform-origin:50% 100%;animation:openb .8s ease-out}.cel .spark{transform-box:fill-box;transform-origin:center;animation:rise 2.4s ease-out infinite;animation-delay:var(--d,0s)}
 @keyframes openb{from{transform:scaleX(.15)}}@keyframes rise{0%{transform:translateY(40px) scale(.3);opacity:0}30%{opacity:1}100%{transform:translateY(-30px) scale(1) rotate(30deg);opacity:0}}
+
+.rd{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 40%,#6a4a66,#2a1b2c);display:flex;flex-direction:column;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rbar{display:flex;gap:10px;align-items:center;padding:10px 16px}.rbar b{flex:1;font:700 1.25rem 'Cormorant Garamond',serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbar span{font-size:.9rem}
+.rbar button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:99px;min-width:40px;height:40px;font-size:1.1rem;cursor:pointer}.rbar button:hover{background:rgba(255,255,255,.3)}
+.rstage{flex:1;display:grid;place-items:center;position:relative;overflow:hidden;touch-action:pan-y}
+.rnav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:0;color:#fff;font-size:2rem;width:44px;height:64px;border-radius:14px;cursor:pointer;z-index:5}.rnav.l{left:8px}.rnav.r{right:8px}
+.book{position:relative;display:flex;width:calc(var(--pw)*2);height:var(--ph);perspective:2400px;cursor:pointer}.book.single{width:var(--pw)}
+.book:after{content:"";position:absolute;left:4%;right:4%;bottom:-20px;height:26px;background:radial-gradient(rgba(0,0,0,.5),transparent 70%);z-index:-1}
+.pgL,.pgR,.leaf>div{background:#fffdf8 center/contain no-repeat}.pgL,.pgR{width:var(--pw);height:var(--ph);position:relative;transition:opacity .14s}
+.pgL{border-radius:6px 0 0 6px;box-shadow:inset -26px 0 26px -20px rgba(0,0,0,.4),-3px 0 0 #efe5d8,-6px 0 0 #dccfbd,-9px 2px 0 #cdbfaa}
+.pgR{border-radius:0 6px 6px 0;box-shadow:inset 26px 0 26px -20px rgba(0,0,0,.4),3px 0 0 #efe5d8,6px 0 0 #dccfbd,9px 2px 0 #cdbfaa}
+.book.single .pgR{border-radius:6px}.pgL.empty,.pgR.empty{visibility:hidden}.pgR.fade{opacity:0}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transition:transform .75s cubic-bezier(.45,.05,.25,1);z-index:4}
+.leaf.f{left:var(--pw);transform-origin:left center}.leaf.b{left:0;transform-origin:right center}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden}.leaf .bk2{transform:rotateY(180deg)}
+.rfoot{padding:8px 24px 16px}.rprog{height:6px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}.rprog i{display:block;height:100%;width:0;background:var(--rose);transition:width .4s}
+@media(max-width:759px){.rnav{display:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z" fill="#F4D58D" stroke="#d6aa4a" stroke-width="1" stroke-linejoin="round"/></symbol>
@@ -155,8 +172,8 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
  <svg class="dec" style="left:0;top:0;width:54px" viewBox="0 0 40 90" aria-hidden="true"><rect x="12" y="4" width="16" height="60" fill="#A9BBA5" stroke="#4a3a48" stroke-width="2.5"/><path d="M12 64h16l-8 22z" fill="#FFF6E9" stroke="#4a3a48" stroke-width="2.5"/><path d="M17 78h6l-3 8z" fill="#4a3a48"/></svg>
  <svg class="dec" style="right:0;top:6px;width:80px;animation-delay:1s" viewBox="0 0 80 70" aria-hidden="true"><circle cx="30" cy="30" r="22" fill="#D9A5B3"/><circle cx="58" cy="20" r="9" fill="#C8B9E3"/><circle cx="52" cy="52" r="7" fill="#a8586f"/><circle cx="12" cy="58" r="5" fill="#FFF6E9"/></svg>
  <div class="ttl"><h2>The Art Corner</h2><p>A little creativity, a little colour, a lot of imagination.</p></div>
- <div class="chips" id="achips"></div><div class="art" id="agrid"></div>
- <p style="text-align:center;margin-top:30px"><button class="btn" style="background:var(--violet);color:#fff" data-a="enq" data-art="">Request Custom Artwork</button></p></div></section>
+ <div class="chips" id="atabs"></div><div class="chips" id="achips"></div><div class="art" id="agrid"></div>
+ <p style="text-align:center;margin-top:30px"><button class="btn" style="background:var(--violet);color:#fff" id="creq" data-a="enq" data-art="">Request Custom Artwork</button></p></div></section>
 
 <section id="customise"><div class="wrap">
  <div class="ttl"><h2>Customise your story</h2><p>Pick a category above, or choose one in the first step.</p></div>
@@ -223,13 +240,17 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
   <details><summary>Do I need to send photographs?</summary><p>They help our illustrators capture likenesses, but a written description works too.</p></details>
   <details><summary>Can I approve the story before printing?</summary><p>Yes. Every order has a Customer Approval step before printing begins.</p></details>
   <details><summary>How do I pay?</summary><p>By bank transfer or UPI after you confirm your specifications. We verify each payment manually.</p></details>
-  <details><summary>Do you deliver outside Hyderabad?</summary><p>Yes. Delivery within Hyderabad is a flat fee. For other cities we quote the courier charge separately.</p></details>
+  <details><summary>Do you deliver outside Hyderabad?</summary><p>Yes. Shipping is worked out from your PIN code and shown separately at checkout. If we can't give a live rate, we'll send you a quote.</p></details>
   <details><summary>Can the price change?</summary><p>If your custom specifications need extra work we'll tell you and agree it with you first.</p></details></div></div></div></section>
 </main>
 <footer><div class="wrap"><div id="flogo"><svg width="44" height="44"><use href="#logo"/></svg></div>© Memoir &amp; Magic · Every memory has a little magic.</div></footer>
 
 <dialog id="dlg"><button class="x" data-a="close" aria-label="Close">×</button><div class="dlg" id="dbody"></div></dialog>
 
+<div id="rd" class="rd hide" role="dialog" aria-modal="true" aria-label="Storybook reader">
+ <div class="rbar"><b id="rt"></b><span id="rp"></span><button data-a="rfs" aria-label="Full screen">⛶</button><button data-a="rclose" aria-label="Close reader">✕</button></div>
+ <div class="rstage" id="rs"><button class="rnav l" data-a="rprev" aria-label="Previous page">‹</button><div class="book" id="bk"></div><button class="rnav r" data-a="rnext" aria-label="Next page">›</button></div>
+ <div class="rfoot"><div class="rprog"><i id="rpi"></i></div></div></div>
 <dialog id="edlg"><button class="x" data-a="eclose" aria-label="Close">×</button><div style="padding:26px">
  <h3>Artwork enquiry</h3><p class="small">No account needed. Or email us directly at <a href="mailto:memoirnmagic@gmail.com">memoirnmagic@gmail.com</a>.</p>
  <form id="ef"><label for="en">Your name</label><input id="en" name="name" required autocomplete="name">
@@ -287,14 +308,15 @@ const fd=()=>{const f=$('#f'),g=n=>f.elements[n]?.value,d={};['category','story'
 let qt;function quote(){clearTimeout(qt);qt=setTimeout(async()=>{const d=fd(),physical=d.format!='pdf';$('#addr').classList.toggle('hide',!physical);$$('#addr [name]').forEach(e=>e.required=physical&&e.name!='pin'||e.name=='pin'&&physical);
  $('#customSize').classList.toggle('hide',d.size!='custom');
  try{price=await api('/api/price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})}catch{return}
- const L=[['Character customisation',price.characters],['Printing',price.printing],['Premium quality',price.premium],['Urgent order',price.urgent],['Delivery',price.deliveryToBeQuoted?'To be quoted':price.delivery],['Creative & book preparation',price.creative]].filter(x=>x[1]!==0);
+ const L=[['Character customisation',price.characters],['Printing',price.printing],['Premium quality',price.premium],['Urgent order',price.urgent],['Shipping'+(price.shipping?.source=='delhivery'?' (Delhivery)':''),price.shipping?.source=='pending'?'Enter PIN code':price.deliveryToBeQuoted?'To be quoted':price.delivery],['Creative & book preparation',price.creative]].filter(x=>x[1]!==0);
  $('#lines').innerHTML=L.map(x=>`<div><dt>${x[0]}</dt><dd style="margin:0">${typeof x[1]=='number'?inr(x[1]):x[1]}</dd></div>`).join('')+`<div class="tot"><dt>Estimated total</dt><dd style="margin:0">${inr(price.total)}</dd></div>`;
- $('#est').textContent=(physical?'Estimated delivery: ':'Estimated PDF delivery: ')+new Date(price.estDelivery).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+(d.deliveryDate&&d.deliveryDate<price.estDelivery?'. Your requested date is earlier than we can promise; we will confirm with you.':'')+(price.deliveryToBeQuoted?' Courier outside Hyderabad is quoted separately.':'')},200)}
+ $('#est').textContent=(physical?'Estimated delivery: ':'Estimated PDF delivery: ')+new Date(price.estDelivery).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+(d.deliveryDate&&d.deliveryDate<price.estDelivery?'. Your requested date is earlier than we can promise; we will confirm with you.':'')+(price.deliveryToBeQuoted?' Shipping for your PIN code will be quoted to you separately.':'')+(price.shipping?.note?' '+price.shipping.note+'.':'')},200)}
 $('#f').addEventListener('input',e=>{if(e.target.id=='characters')charRows();quote()});$('#f').addEventListener('change',quote);
 const ferr=m=>{$('#ferr').textContent=m;$('#ferr').classList.remove('hide')};
 async function next(){
  if(step<4){const els=$$(`.step[data-s="${step}"] [name],.step[data-s="${step}"] .cn`);for(const e of els)if(!e.disabled&&!e.checkValidity()){e.reportValidity();return}
   if(step==3&&!/^\d{6}$/.test($('#pin').value||'000000')&&fd().format!='pdf')return ferr('PIN code must be 6 digits');
+  if(step==3&&price?.shipping?.serviceable===false)return ferr(price.shipping.note);
   if(step==3){const b=$('#nav2 [data-a=next]');b.disabled=true;try{const f=new FormData();f.append('data',JSON.stringify(fd()));[...$('#photos').files].forEach(p=>f.append('photos',p));const r=await api('/api/orders',{method:'POST',body:f});orderId=r.id;price=r.pricing;
    $('#oid').textContent=orderId;$('#payTot').textContent=inr(price.total)+(price.deliveryToBeQuoted?' + courier (we will quote this)':'');const p=cfg.payment;$('#bank').textContent=p.bank;$('#upi').textContent=p.upi;$('#payIns').textContent=p.instructions;
    $('#qrBox').innerHTML=p.qr?`<img class="qr" src="${esc(p.qr)}" alt="Payment QR code">`:'<div class="qr">Payment QR code will appear here</div>';go(4)}catch(e){ferr(e.message)}b.disabled=false;return}
@@ -341,4 +363,43 @@ function brandLogo(){const l=cfg.contact.logo;if(!l)return;$('#flogo').innerHTML
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
  if(a=='afilter'){af=t.dataset.c;loadArt()}if(a=='art')openArt(t.dataset.id);if(a=='enq')openEnq(t.dataset.art);if(a=='eclose')$('#edlg').close()});
 if('IntersectionObserver'in window)new IntersectionObserver(([x])=>x.isIntersecting&&$('#art').classList.add('live'),{threshold:.15}).observe($('#art'));else $('#art').classList.add('live');
+
+/* ---- v3: digital arts, flipbook reader ---- */
+const DCATS=['Digital Illustrations','Mythological Art','Cartoon Illustrations','Character Designs','Digital Portraits','Custom Digital Artwork'];let asec='Art';
+async function loadArt(){arts=await api('/api/artworks');
+ $('#atabs').innerHTML=[['Art','Art & Handmade'],['Digital','Digital Arts']].map(([k,v])=>`<button class="chip ${k==asec?'on':''}" data-a="asec" data-k="${k}">${v}</button>`).join('');
+ $('#achips').innerHTML=['All',...(asec=='Digital'?DCATS:ACATS)].map(c=>`<button class="chip ${c==af?'on':''}" data-a="afilter" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ const l=arts.filter(a=>(a.section||'Art')==asec&&(af=='All'||a.category==af));
+ $('#agrid').innerHTML=l.length?l.map(a=>`<button class="ac ${a.status=='Sold'?'sold':''}" data-a="art" data-id="${a.id}"><div class="im"><img loading="lazy" src="${esc(a.image)}" alt="${esc(a.title)}"><span class="bd">${esc(a.status)}</span></div><div class="ab"><h3>${esc(a.title)}</h3><small>${esc(a.category)}</small><b>${ptxt(a)}</b></div></button>`).join(''):`<p class="small" style="grid-column:1/-1;text-align:center">${asec=='Digital'?'Digital artwork':'Artwork'} will appear here as soon as it is added.</p>`;
+ $('#creq').textContent=asec=='Digital'?'Request Custom Digital Art':'Request Custom Artwork';$('#creq').dataset.art=asec=='Digital'?'Custom digital art':''}
+function openBook(id){const s=samples.find(x=>x.id==id);$('#dbody').className='dlg';
+ $('#dbody').innerHTML=`<div><div class="cover" style="background-image:url('${esc(s.cover)}')"></div></div><div><h3>${esc(s.title)}</h3><p class="small">${esc(s.category)} · ${esc(s.date)}</p><p>${esc(s.description)}</p>${s.readable?`<p><button class="btn" data-a="read" data-id="${s.id}">Open Book</button></p><p class="small">${s.pageCount} pages. Click or tap the right page to go forward and the left page to go back.</p>`:'<p class="small">A readable preview of this book is coming soon.</p>'}<p><a class="btn alt" href="#collections" data-a="close">Create a book like this</a></p></div>`;$('#dlg').showModal()}
+const R={P:[],s:0,single:false,busy:false,max:0,r:.75,sw:0},rb=u=>u?`url("${u}")`:'none',PG=i=>R.P[i]||null;
+async function openReader(id){const s=samples.find(x=>x.id==id);try{const j=await api(`/api/samples/${id}/read`);R.P=[s.cover,...Array.from({length:j.count},(_,i)=>`/api/samples/${id}/page/${i}?t=${j.token}`)];
+ const im=new Image();await new Promise(r=>{im.onload=im.onerror=r;im.src=R.P[0]});R.r=(im.naturalWidth/im.naturalHeight)||.75;
+ $('#dlg').open&&$('#dlg').close();$('#rt').textContent=s.title;R.s=0;R.busy=false;$('#rd').classList.remove('hide');document.body.style.overflow='hidden';layout(true)}catch(e){toast(e.message)}}
+function layout(first){const n=R.P.length,sw=innerWidth,sh=innerHeight-110,single=sw<760,was=R.single;
+ if(!first&&single!=was)R.s=single?R.s*2:Math.ceil(R.s/2);R.single=single;R.max=single?n-1:Math.floor(n/2);R.s=Math.min(R.s,R.max);
+ const pw=Math.max(120,Math.min(sh*R.r,single?sw-70:(sw-130)/2)),bk=$('#bk');bk.style.setProperty('--pw',pw+'px');bk.style.setProperty('--ph',pw/R.r+'px');
+ bk.className='book'+(single?' single':'');bk.innerHTML=single?'<div class="pgR" id="pgR"></div>':'<div class="pgL" id="pgL"></div><div class="pgR" id="pgR"></div>';show()}
+function show(){const n=R.P.length,s=R.s,L=$('#pgL'),Rt=$('#pgR');let a,b;
+ if(R.single){Rt.style.backgroundImage=rb(PG(s));a=b=s}else{L.style.backgroundImage=rb(s>0?PG(2*s-1):null);L.classList.toggle('empty',s==0);Rt.style.backgroundImage=rb(PG(2*s));Rt.classList.toggle('empty',2*s>=n);a=s?2*s-1:0;b=Math.min(2*s,n-1)}
+ $('#rp').textContent=s==0?'Cover':R.single?`Page ${s+1} of ${n}`:b>a?`Pages ${a+1}–${b+1} of ${n}`:`Page ${a+1} of ${n}`;$('#rpi').style.width=((b+1)/n*100)+'%';
+ const c=R.single?s:2*s;for(let k=-3;k<=4;k++){const u=PG(c+k);if(u)new Image().src=u}}
+function turn(d){if(R.busy)return;const s=R.s,ns=s+d;if(ns<0||ns>R.max)return;
+ if(R.single){R.s=ns;const p=$('#pgR');p.classList.add('fade');setTimeout(()=>{show();p.classList.remove('fade')},140);return}
+ R.busy=true;const bk=$('#bk'),leaf=document.createElement('div'),f=document.createElement('div'),bb=document.createElement('div'),Rt=$('#pgR'),L=$('#pgL');bb.className='bk2';
+ if(d>0){leaf.className='leaf f';f.style.backgroundImage=rb(PG(2*s));bb.style.backgroundImage=rb(PG(2*ns-1));Rt.style.backgroundImage=rb(PG(2*ns));Rt.classList.toggle('empty',2*ns>=R.P.length)}
+ else{leaf.className='leaf b';f.style.backgroundImage=rb(PG(2*s-1));bb.style.backgroundImage=rb(PG(2*ns));L.style.backgroundImage=rb(ns>0?PG(2*ns-1):null);L.classList.toggle('empty',ns==0)}
+ leaf.append(f,bb);bk.append(leaf);leaf.getBoundingClientRect();leaf.style.transform=`rotateY(${d>0?-180:180}deg)`;
+ setTimeout(()=>{leaf.remove();R.s=ns;show();R.busy=false},780)}
+function closeReader(){$('#rd').classList.add('hide');document.body.style.overflow='';R.P=[];document.fullscreenElement&&document.exitFullscreen()}
+$('#bk').addEventListener('click',e=>{if(Date.now()-R.sw<400)return;const r=$('#bk').getBoundingClientRect();turn(e.clientX<r.left+r.width/2?-1:1)});
+let tx=0;$('#rs').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#rs').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>45){R.sw=Date.now();turn(dx<0?1:-1)}},{passive:true});
+$('#rd').addEventListener('contextmenu',e=>e.preventDefault());$('#rd').addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('resize',()=>{if(!$('#rd').classList.contains('hide'))layout()});
+addEventListener('keydown',e=>{if($('#rd').classList.contains('hide'))return;if(e.key=='ArrowRight')turn(1);if(e.key=='ArrowLeft')turn(-1);if(e.key=='Escape'&&!document.fullscreenElement)closeReader();if(e.key=='f'||e.key=='F')fs()});
+const fs=()=>document.fullscreenElement?document.exitFullscreen():$('#rd').requestFullscreen?.();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+ if(a=='asec'){asec=t.dataset.k;af='All';loadArt()}if(a=='read')openReader(t.dataset.id);if(a=='rprev')turn(-1);if(a=='rnext')turn(1);if(a=='rclose')closeReader();if(a=='rfs')fs()});
 </script></body></html>
