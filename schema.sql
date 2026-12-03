@@ -14,3 +14,9 @@ create table if not exists artworks(id bigint generated always as identity prima
 create table if not exists enquiries(id bigint generated always as identity primary key, created text, data jsonb, ref_file text);
 alter table artworks enable row level security;
 alter table enquiries enable row level security;
+
+-- v3: Digital Arts, protected flipbook reader (run this block once in the SQL Editor)
+alter table artworks add column if not exists section text default 'Art';
+alter table samples add column if not exists published boolean default true;
+alter table samples add column if not exists pdf_private text;
+alter table samples add column if not exists reader_pages jsonb default '[]'::jsonb;
