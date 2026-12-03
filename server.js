@@ -14,7 +14,8 @@ const DEF = {
   payment: { bank: 'Account name: [ADD]\nAccount no: [ADD]\nIFSC: [ADD]\nBank: [ADD]', upi: '[ADD UPI ID]', qr: '',
     instructions: 'Pay the total shown, then upload your screenshot and transaction ID. We verify every payment by hand before work begins.' },
   contact: { whatsapp: '', instagram: 'memoir_and_magic', instagramUrl: '', igqr: '', logo: '', hours: 'Mon–Sat, 10:00 am – 7:00 pm IST' },
-  leadDays: { standard: 14, urgent: 7 }
+  leadDays: { standard: 14, urgent: 7 },
+  shipping: { mode: 'fixed', fixedCharge: 0, localCharge: 80, localCity: 'Hyderabad', weightG: 500, perPageG: 0, lengthCm: 22, breadthCm: 22, heightCm: 3, originPin: '', pickupName: '' }
 };
 const get = async k => { const r = await must(sb.from('settings').select('v').eq('k', k).maybeSingle()); return r ? r.v : DEF[k]; };
 const set = (k, v) => must(sb.from('settings').upsert({ k, v }));
@@ -28,8 +29,9 @@ async function price(d) {
   const physical = d.format !== 'pdf', hyd = /hyderabad/i.test(d.city || '');
   const r = { characters: n * P.character, printing: physical ? pg * (P.printPerPage[d.size] ?? P.printPerPage.custom) : 0,
     premium: physical && d.quality === 'premium' ? pg * P.premiumPerPage : 0, urgent: d.urgent ? P.urgent : 0,
-    delivery: physical ? (hyd ? P.hydDelivery : P.outsideDelivery) : 0, creative: P.creative };
-  r.deliveryToBeQuoted = physical && !!d.city && !hyd && !P.outsideDelivery;
+    delivery: 0, creative: P.creative };
+  r.deliveryToBeQuoted = false;
+  if (physical) { const sh = /^\d{6}$/.test(d.pin || '') ? await shippingFor(d, pg) : { charge: 0, source: 'pending' }; r.delivery = sh.charge; r.deliveryToBeQuoted = !!sh.quote; r.shipping = { source: sh.source, serviceable: sh.serviceable ?? null, note: sh.note || '' }; }
   r.customSizeNote = d.size === 'custom';
   r.total = r.characters + r.printing + r.premium + r.urgent + r.delivery + r.creative;
   const dt = new Date(); dt.setDate(dt.getDate() + (d.urgent ? L.urgent : L.standard) + (physical ? 0 : -2));
@@ -48,6 +50,32 @@ function validate(d) {
   if (d.pin && !/^\d{6}$/.test(d.pin)) return 'PIN code must be 6 digits';
   if (!d.consent) return 'Consent is required to submit photographs and details';
   return null;
+}
+
+// ---------- Delhivery (official API; every call stays on the server) ----------
+const DLV_BASE = E.DELHIVERY_ENV === 'production' ? 'https://track.delhivery.com' : 'https://staging-express.delhivery.com';
+const dlvOn = () => !!E.DELHIVERY_TOKEN, dlvCache = new Map();
+const dlvFetch = async (p, opt = {}) => {
+  const r = await fetch(DLV_BASE + p, { ...opt, headers: { Authorization: 'Token ' + E.DELHIVERY_TOKEN, Accept: 'application/json', ...opt.headers }, signal: AbortSignal.timeout(10000) });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
+  if (!r.ok) throw new Error(`Delhivery ${r.status}: ${String(t).slice(0, 160)}`); return j;
+};
+const cached = async (k, fn) => { const h = dlvCache.get(k); if (h && h.t > Date.now()) return h.v; const v = await fn(); if (v !== null) dlvCache.set(k, { v, t: Date.now() + 6 * 36e5 }); return v; };
+const dlv = {
+  serviceable: pin => cached('sv' + pin, async () => { try { const j = await dlvFetch(`/c/api/pin-codes/json/?filter_codes=${pin}`); const pc = j.delivery_codes?.[0]?.postal_code; return !!pc && (pc.pre_paid === 'Y' || pc.pre_paid === true); } catch (e) { console.error('delhivery serviceability:', e.message); return null; } }),
+  rate: (o, d, g) => cached(`r${o}-${d}-${g}`, async () => { try { const j = await dlvFetch(`/api/kinko/v1/invoice/charges/.json?md=S&ss=Delivered&d_pin=${d}&o_pin=${o}&cgm=${g}&pt=Pre-paid&cod=0`); const v = +(Array.isArray(j) ? j[0] : j)?.total_amount; return v > 0 ? v : null; } catch (e) { console.error('delhivery rate:', e.message); return null; } })
+};
+const chargeG = (S, pages) => Math.max((+S.weightG || 500) + (pages || 0) * (+S.perPageG || 0), Math.round((+S.lengthCm || 0) * (+S.breadthCm || 0) * (+S.heightCm || 0) / 5), 1);
+async function shippingFor(d, pages) {
+  const S = await get('shipping'), pin = String(d.pin), hyd = (d.city || '').toLowerCase().includes((S.localCity || 'hyderabad').toLowerCase());
+  const fixed = () => { const c = hyd && S.localCharge !== '' && S.localCharge != null ? +S.localCharge : +S.fixedCharge; return c > 0 ? { charge: c, source: 'fixed' } : { charge: 0, source: 'quote', quote: true }; };
+  if (S.mode !== 'delhivery') return fixed();
+  if (!dlvOn()) return { ...fixed(), note: 'Live courier rates are not connected yet, so our standard shipping charge applies' };
+  const sv = await dlv.serviceable(pin);
+  if (sv === false) return { charge: 0, source: 'unserviceable', serviceable: false, note: 'Delhivery cannot deliver to this PIN code yet. Please contact us and we will arrange another courier' };
+  if (sv === null) return { ...fixed(), note: 'We could not reach Delhivery just now, so our standard shipping charge applies' };
+  const rate = S.originPin ? await dlv.rate(S.originPin, pin, chargeG(S, pages)) : null;
+  return rate ? { charge: Math.ceil(rate), source: 'delhivery', serviceable: true } : { ...fixed(), serviceable: true, note: 'Live rate unavailable, standard shipping charge applied' };
 }
 
 // ---------- notifications (real integrations; skipped unless configured) ----------
@@ -112,16 +140,33 @@ app.post('/api/admin/logout', (q, res) => { res.setHeader('Set-Cookie', 'mm_admi
 app.get('/api/admin/me', (req, res) => res.json({ admin: isAdmin(req) }));
 
 // ---------- public API ----------
-app.get('/media/:name', serve('media'));
+app.get('/media/:name', (q, res, next) => /\.pdf$/i.test(q.params.name) ? res.sendStatus(404) : next(), serve('media')); // PDFs are never served publicly
 app.get('/api/config', w(async (q, res) => res.json({ pricing: await get('pricing'), payment: await get('payment'), contact: await get('contact'), statuses: STATUSES, lead: await get('leadDays'), maxMb: MAXMB })));
 app.post('/api/price', w(async (req, res) => res.json(await price(req.body || {}))));
-app.get('/api/samples', w(async (q, res) => res.json(await must(sb.from('samples').select('*').order('featured', { ascending: false }).order('date', { ascending: false }).order('id', { ascending: false })))));
+const pubSample = s => { const n = (s.reader_pages?.length || s.pages?.length || 0); return { id: s.id, title: s.title, description: s.description, category: s.category, date: s.date, featured: s.featured, cover: s.cover, readable: n > 0, pageCount: n }; };
+app.get('/api/samples', w(async (q, res) => res.json((await must(sb.from('samples').select('*').order('featured', { ascending: false }).order('date', { ascending: false }).order('id', { ascending: false }))).filter(s => s.published !== false).map(pubSample))));
+const rTok = (id, e) => e + '.' + crypto.createHmac('sha256', SECRET).update(`r${id}.${e}`).digest('hex');
+const rOk = (id, t) => { t = String(t || ''); const e = +t.split('.')[0]; return e > Date.now() && t.length === rTok(id, e).length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(rTok(id, e))); };
+const pubBook = async id => { const s = await must(sb.from('samples').select('*').eq('id', id).maybeSingle()); return s && s.published !== false ? s : null; };
+app.get('/api/samples/:id/read', lim(60, 15), w(async (req, res) => {
+  const s = await pubBook(req.params.id), n = s ? (s.reader_pages?.length || s.pages?.length || 0) : 0;
+  if (!n) return res.status(404).json({ error: 'This book is not available to read yet' });
+  res.set('Cache-Control', 'no-store'); res.json({ token: rTok(s.id, Date.now() + 3600e3), count: n });
+}));
+app.get('/api/samples/:id/page/:n', lim(2000, 15), w(async (req, res) => {
+  if (!rOk(req.params.id, req.query.t)) return res.sendStatus(403);
+  const s = await pubBook(req.params.id); if (!s) return res.sendStatus(404);
+  const priv = s.reader_pages?.length > 0, list = priv ? s.reader_pages : s.pages, name = list[+req.params.n]; if (!name) return res.sendStatus(404);
+  const { data, error } = await sb.storage.from(priv ? 'private' : 'media').download(path.basename(name)); if (error) return res.sendStatus(404);
+  res.set({ 'Content-Type': data.type || 'image/jpeg', 'Cache-Control': 'private, max-age=600', 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff' });
+  res.send(Buffer.from(await data.arrayBuffer()));
+}));
 
 app.post('/api/orders', lim(20, 60), up.array('photos', 8), w(async (req, res) => {
   let d; try { d = JSON.parse(req.body.data); } catch { return res.status(400).json({ error: 'Invalid order data' }); }
   const err = validate(d); if (err) return res.status(400).json({ error: err });
   d.consentAt = new Date().toISOString();
-  const pr = await price(d), photos = []; for (const f of req.files || []) photos.push(await store('private', f));
+  const pr = await price(d); if (pr.shipping?.serviceable === false) return res.status(400).json({ error: pr.shipping.note }); const photos = []; for (const f of req.files || []) photos.push(await store('private', f));
   const id = 'MM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + crypto.randomBytes(3).toString('hex').toUpperCase();
   await must(sb.from('orders').insert({ id, created: new Date().toISOString(), data: d, pricing: pr, payment_status: 'Awaiting payment', order_status: 'Order Received', est_delivery: pr.estDelivery, photos }));
   notify(id, 'New order').catch(e => console.error('notify', e.message));
@@ -144,7 +189,7 @@ app.post('/api/track', lim(30, 15), w(async (req, res) => {
   res.json({ id: o.id, category: d.category, characters: d.characters, pages: d.pages, size: d.size, quality: d.quality, format: d.format, total: p.total, deliveryToBeQuoted: p.deliveryToBeQuoted,
     payment_status: o.payment_status, order_status: o.order_status, est_delivery: o.est_delivery, tracking_no: o.tracking_no });
 }));
-const ART_CATS = ['Drawings & Sketches', 'Paintings', 'Cartoon Illustrations', 'Handmade Art', 'Custom Artwork', 'Other Creative Works'], ART_ST = ['Available', 'Sold', 'Reserved', 'Made to order'];
+const ART = { Art: ['Drawings & Sketches', 'Paintings', 'Cartoon Illustrations', 'Handmade Art', 'Custom Artwork', 'Other Creative Works'], Digital: ['Digital Illustrations', 'Mythological Art', 'Cartoon Illustrations', 'Character Designs', 'Digital Portraits', 'Custom Digital Artwork'] }, ART_ST = ['Available', 'Sold', 'Reserved', 'Made to order'];
 app.get('/api/artworks', w(async (q, res) => res.json(await must(sb.from('artworks').select('*').order('id', { ascending: false })))));
 app.post('/api/enquiries', lim(15, 60), up.single('reference'), w(async (req, res) => {
   const b = req.body, c = (v, n = 200) => String(v || '').trim().slice(0, n);
@@ -205,35 +250,76 @@ const sampleSave = w(async (req, res) => {
   const b = req.body, f = req.files || {}, id = req.params.id, old = id ? await must(sb.from('samples').select('*').eq('id', id).maybeSingle()) : null;
   if (!b.title || !SC.includes(b.category) || (!old && !f.cover)) return res.status(400).json({ error: 'Title, category and a cover image are required' });
   const one = async a => a?.[0] ? '/media/' + await store('media', a[0]) : null;
-  const newCover = await one(f.cover), newPdf = await one(f.pdf), cover = newCover || old?.cover, pdf = newPdf || old?.pdf || null;
+  const newCover = await one(f.cover), newPdfPriv = f.pdf?.[0] ? await store('private', f.pdf[0]) : null, cover = newCover || old?.cover, pdf = old?.pdf || null;
   let pages = old ? old.pages : [];
   if (b.clearPages === '1') { pages.forEach(p => del('media', p)); pages = []; }
   for (const x of f.pages || []) pages.push('/media/' + await store('media', x));
-  if (old && newCover) del('media', old.cover); if (old && newPdf) del('media', old.pdf);
-  const row = { title: b.title, description: b.description || '', category: b.category, date: b.date || new Date().toISOString().slice(0, 10), featured: b.featured === '1' ? 1 : 0, cover, pages, pdf };
-  await must(old ? sb.from('samples').update(row).eq('id', id) : sb.from('samples').insert(row));
-  res.json({ ok: true });
+  if (old && newCover) del('media', old.cover); if (old && newPdfPriv) { del('private', old.pdf_private); (old.reader_pages || []).forEach(p => del('private', p)); }
+  const row = { title: b.title, description: b.description || '', category: b.category, date: b.date || new Date().toISOString().slice(0, 10), featured: b.featured === '1' ? 1 : 0, cover, pages, pdf, pdf_private: newPdfPriv || old?.pdf_private || null, ...(newPdfPriv ? { reader_pages: [], published: false } : {}) };
+  const saved = await must(old ? sb.from('samples').update(row).eq('id', id).select('id').single() : sb.from('samples').insert(row).select('id').single());
+  res.json({ ok: true, id: saved.id, needsPages: !!newPdfPriv });
 });
 A.post('/samples', sf, sampleSave); A.put('/samples/:id', sf, sampleSave);
+A.get('/samples', w(async (q, res) => res.json(await must(sb.from('samples').select('*').order('id', { ascending: false })))));
+A.post('/samples/:id/pages', up.array('pages', 12), w(async (req, res) => { const names = []; for (const f of req.files || []) names.push(await store('private', f)); res.json({ names }); }));
+A.post('/samples/:id/finish', w(async (req, res) => {
+  const names = (req.body.pages || []).map(n => path.basename(String(n))); if (!names.length || names.some(n => !/^[a-f0-9]+\.jpe?g$/.test(n))) return res.status(400).json({ error: 'No valid pages received. Nothing was published.' });
+  await must(sb.from('samples').update({ reader_pages: names, published: true }).eq('id', req.params.id)); res.json({ ok: true, pages: names.length });
+}));
 A.delete('/samples/:id', w(async (req, res) => {
   const s = await must(sb.from('samples').select('*').eq('id', req.params.id).maybeSingle());
-  if (s) { del('media', s.cover); del('media', s.pdf); s.pages.forEach(p => del('media', p)); await must(sb.from('samples').delete().eq('id', s.id)); }
+  if (s) { del('media', s.cover); del('media', s.pdf); del('private', s.pdf_private); (s.reader_pages || []).forEach(p => del('private', p)); s.pages.forEach(p => del('media', p)); await must(sb.from('samples').delete().eq('id', s.id)); }
   res.json({ ok: true });
 }));
 const artSave = w(async (req, res) => {
   const b = req.body, id = req.params.id, old = id ? await must(sb.from('artworks').select('*').eq('id', id).maybeSingle()) : null;
-  if (!String(b.title || '').trim() || !ART_CATS.includes(b.category) || !ART_ST.includes(b.status) || (!old && !req.file)) return res.status(400).json({ error: 'Title, category, status and an image are required' });
+  if (!String(b.title || '').trim() || !ART[b.section === 'Digital' ? 'Digital' : 'Art'].includes(b.category) || !ART_ST.includes(b.status) || (!old && !req.file)) return res.status(400).json({ error: 'Title, category, status and an image are required' });
   const price = b.price === '' || b.price == null ? null : +b.price; if (price !== null && !(price >= 0)) return res.status(400).json({ error: 'Price must be a number' });
   const image = req.file ? '/media/' + await store('media', req.file) : old.image; if (old && req.file) del('media', old.image);
-  const row = { title: b.title.trim(), description: b.description || '', category: b.category, price, status: b.status, dimensions: b.dimensions || '', image };
+  const row = { title: b.title.trim(), description: b.description || '', section: b.section === 'Digital' ? 'Digital' : 'Art', category: b.category, price, status: b.status, dimensions: b.dimensions || '', image };
   await must(old ? sb.from('artworks').update(row).eq('id', id) : sb.from('artworks').insert({ ...row, created: new Date().toISOString() }));
   res.json({ ok: true });
 });
 A.post('/artworks', up.single('image'), artSave); A.put('/artworks/:id', up.single('image'), artSave);
 A.delete('/artworks/:id', w(async (req, res) => { const a = await must(sb.from('artworks').select('*').eq('id', req.params.id).maybeSingle()); if (a) { del('media', a.image); await must(sb.from('artworks').delete().eq('id', a.id)); } res.json({ ok: true }); }));
 A.get('/enquiries', w(async (q, res) => res.json(await must(sb.from('enquiries').select('*').order('id', { ascending: false })))));
+A.get('/shipping', w(async (q, res) => res.json({ settings: await get('shipping'), configured: dlvOn(), env: E.DELHIVERY_ENV === 'production' ? 'production' : 'staging' })));
+A.get('/shipping/check', w(async (req, res) => {
+  if (!dlvOn()) return res.status(400).json({ error: 'Delhivery is not connected. Add DELHIVERY_TOKEN to your environment.' });
+  const pin = String(req.query.pin || ''); if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'Enter a 6-digit PIN code' });
+  const S = await get('shipping'), sv = await dlv.serviceable(pin); res.json({ serviceable: sv, rate: sv && S.originPin ? await dlv.rate(S.originPin, pin, chargeG(S, 20)) : null });
+}));
+const needDlv = (res) => { if (dlvOn()) return false; res.status(400).json({ error: 'Delhivery is not connected. Add DELHIVERY_TOKEN to your environment, or type the tracking number in manually.' }); return true; };
+A.post('/orders/:id/shipment', w(async (req, res) => {
+  if (needDlv(res)) return;
+  const o = await must(sb.from('orders').select('*').eq('id', req.params.id).maybeSingle()), S = await get('shipping'); if (!o) return res.sendStatus(404);
+  const d = o.data; if (d.format === 'pdf') return res.status(400).json({ error: 'This is a PDF-only order, so there is nothing to ship' });
+  if (!S.pickupName) return res.status(400).json({ error: 'Add your registered Delhivery pickup location name in Shipping settings first' });
+  const sv = await dlv.serviceable(d.pin); if (sv !== true) return res.status(400).json({ error: sv === false ? 'Delhivery does not serve this PIN code' : 'Could not verify serviceability right now. Try again, or enter a tracking number manually' });
+  const g = chargeG(S, d.pages), data = { shipments: [{ name: d.name, add: d.address, pin: d.pin, city: d.city, state: d.state, country: 'India', phone: String(d.phone).replace(/\D/g, '').slice(-10), order: o.id, payment_mode: 'Prepaid', products_desc: 'Personalised illustrated storybook', quantity: '1', total_amount: String(o.pricing.total), cod_amount: '0', weight: String(g), shipment_length: String(S.lengthCm), shipment_width: String(S.breadthCm), shipment_height: String(S.heightCm) }], pickup_location: { name: S.pickupName } };
+  const r = await dlvFetch('/api/cmu/create.json', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', data: JSON.stringify(data) }) });
+  const pk = r.packages?.[0]; if (!r.success || !pk?.waybill) return res.status(400).json({ error: 'Delhivery rejected the shipment: ' + String(pk?.remarks || r.rmk || JSON.stringify(r)).slice(0, 200) });
+  await must(sb.from('orders').update({ tracking_no: pk.waybill }).eq('id', o.id)); res.json({ ok: true, waybill: pk.waybill });
+}));
+A.get('/orders/:id/label', w(async (req, res) => {
+  if (needDlv(res)) return;
+  const o = await must(sb.from('orders').select('tracking_no').eq('id', req.params.id).maybeSingle()); if (!o?.tracking_no) return res.status(400).json({ error: 'No tracking number on this order yet' });
+  const r = await fetch(DLV_BASE + `/api/p/packing_slip?wbns=${encodeURIComponent(o.tracking_no)}&pdf=true`, { headers: { Authorization: 'Token ' + E.DELHIVERY_TOKEN } });
+  if ((r.headers.get('content-type') || '').includes('pdf')) { res.type('pdf'); return res.send(Buffer.from(await r.arrayBuffer())); }
+  const j = await r.json().catch(() => null), link = j?.packages?.[0]?.pdf_download_link || j?.pdf_download_link;
+  if (link) return res.redirect(link); res.status(502).json({ error: 'Delhivery did not return a label. Check the waybill and your account.' });
+}));
+A.post('/orders/:id/track', w(async (req, res) => {
+  if (needDlv(res)) return;
+  const o = await must(sb.from('orders').select('tracking_no,order_status').eq('id', req.params.id).maybeSingle()); if (!o?.tracking_no) return res.status(400).json({ error: 'No tracking number on this order yet' });
+  const j = await dlvFetch(`/api/v1/packages/json/?waybill=${encodeURIComponent(o.tracking_no)}`), st = String(j.ShipmentData?.[0]?.Shipment?.Status?.Status || '');
+  if (!st) return res.status(404).json({ error: 'Delhivery has no status for this waybill yet' });
+  let next = /^delivered$/i.test(st) ? 'Delivered' : /in transit|dispatched|out for delivery|picked up/i.test(st) && !/undelivered/i.test(st) ? 'Dispatched' : null;
+  if (next && STATUSES.indexOf(next) > STATUSES.indexOf(o.order_status)) await must(sb.from('orders').update({ order_status: next }).eq('id', req.params.id));
+  res.json({ status: st });
+}));
 A.put('/settings', w(async (req, res) => {
-  for (const k of ['pricing', 'payment', 'contact', 'leadDays']) if (req.body[k]) {
+  for (const k of ['pricing', 'payment', 'contact', 'leadDays', 'shipping']) if (req.body[k]) {
     const cur = await get(k), nv = { ...cur, ...req.body[k] };
     if (k === 'pricing') nv.printPerPage = { ...cur.printPerPage, ...(req.body[k].printPerPage || {}) };
     await set(k, nv);
@@ -247,6 +333,7 @@ A.post('/asset/:kind', up.single('file'), w(async (req, res) => {
 }));
 
 app.use((err, q, res, n) => { console.error(err.message); res.status(400).json({ error: err.message || 'Something went wrong' }); });
+app.use('/vendor/pdfjs', express.static(path.join(__dirname, 'node_modules/pdfjs-dist/build'), { index: false }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 (async () => {
