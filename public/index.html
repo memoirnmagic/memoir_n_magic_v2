@@ -21,10 +21,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,246,233,.94);backdro
 .brand svg{width:46px;height:46px}.brand img{height:52px;width:auto;max-width:150px;object-fit:contain}
 .brand b{font:700 1.35rem/1 'Cormorant Garamond',serif;display:block}.brand small{font-size:.74rem;color:var(--soft);display:block;line-height:1.2}
 nav{margin-left:auto;display:none;gap:4px;align-items:center}
-nav a{padding:7px 9px;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.86rem}nav a:hover{background:var(--lav)}
+nav a{white-space:nowrap;padding:6px 7px;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.8rem}header .wrap{max-width:1360px}nav a:hover{background:var(--lav)}
 .burger{margin-left:auto;background:none;border:0;font-size:1.8rem;cursor:pointer;color:var(--ink)}
 .menu{display:none;padding:0 20px 16px}.menu.open{display:grid;gap:6px}.menu a{padding:10px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600;background:#fff8}
-@media(min-width:1260px){nav{display:flex}.burger,.menu{display:none!important}}
+@media(min-width:1400px){nav{display:flex}.burger,.menu{display:none!important}}
 .btn{display:inline-block;border:0;border-radius:99px;padding:13px 26px;font:700 1rem Nunito,sans-serif;cursor:pointer;text-decoration:none;background:var(--rose);color:var(--ink);box-shadow:0 6px 16px rgba(168,88,111,.25);transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(168,88,111,.3)}.btn.alt{background:var(--lav);box-shadow:0 6px 16px rgba(120,100,170,.22)}
 .btn.ghost{background:transparent;border:2px solid var(--rose);box-shadow:none}.btn[disabled]{opacity:.5;pointer-events:none}
@@ -59,10 +59,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose-d);outline:0}inp
 .row{display:grid;gap:0 16px}@media(min-width:620px){.row{grid-template-columns:1fr 1fr}}
 .opts{display:flex;gap:10px;flex-wrap:wrap}.opts label{margin:0;font-weight:600;background:#fff;border:2px solid #ead9df;border-radius:14px;padding:9px 14px;cursor:pointer}.opts label:has(input:checked){border-color:var(--rose-d);background:#fbe9ee}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;margin:12px 0!important}.check input{margin-top:6px}
-.wiz{display:grid;gap:26px}@media(min-width:960px){.wiz{grid-template-columns:1fr 340px;align-items:start}}
+.wiz{display:grid;gap:26px;max-width:820px;margin:0 auto}
 .prog{display:flex;gap:8px;margin-bottom:22px}.prog span{flex:1;height:8px;border-radius:9px;background:#ead9df}.prog span.on{background:var(--rose-d)}
-.sum{position:sticky;top:90px}.sum dl{margin:0}.sum div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #ead9df}
-.sum .tot{font:700 1.5rem 'Cormorant Garamond',serif;border:0;padding-top:12px}.small{font-size:.86rem;color:var(--soft)}
+.bill dl{margin:0 0 10px}.bill dl>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #ead9df}.bill dl>.tot{font:700 1.6rem 'Cormorant Garamond',serif;border:0;padding-top:14px}.small{font-size:.86rem;color:var(--soft)}
 .err{background:#fbe3e3;color:#8a2a3a;border-radius:12px;padding:10px 14px;margin-top:14px}.okk{background:#e4efe0;border-radius:12px;padding:10px 14px}
 .nav2{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.hide{display:none!important}
 .pay pre{white-space:pre-wrap;font:inherit;background:#fff;border-radius:12px;padding:12px;margin:0}.qr{width:200px;height:200px;object-fit:contain;background:#fff;border-radius:16px;border:2px dashed var(--rose);display:grid;place-items:center;color:var(--soft);text-align:center;font-size:.85rem;padding:8px}
@@ -115,6 +114,7 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
 .leaf>div{position:absolute;inset:0;backface-visibility:hidden}.leaf .bk2{transform:rotateY(180deg)}
 .rfoot{padding:8px 24px 16px}.rprog{height:6px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}.rprog i{display:block;height:100%;width:0;background:var(--rose);transition:width .4s}
 @media(max-width:759px){.rnav{display:none}}
+.rcust{background:var(--rose)!important;color:var(--ink)!important;border-radius:99px!important;padding:6px 14px!important;font:700 .85rem Nunito,sans-serif!important;width:auto!important;white-space:nowrap}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z" fill="#F4D58D" stroke="#d6aa4a" stroke-width="1" stroke-linejoin="round"/></symbol>
@@ -131,7 +131,7 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
 
 <main>
 <section class="hero" id="home"><div class="wrap"><div>
- <p class="hand">A storybook, made from your own life</p>
+ <p class="hand">a storybook, made from your own life</p>
  <h1>Every memory has a little magic.</h1>
  <p>Your favourite people, your precious memories, your very own illustrated storybook. Let's turn your moments into something you can keep forever.</p>
  <div class="cta"><a class="btn" href="#samples">Explore Our Books</a><a class="btn alt" href="#collections">Create Your Own Story</a></div></div>
@@ -178,7 +178,7 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
 <section id="customise"><div class="wrap">
  <div class="ttl"><h2>Customise your story</h2><p>Pick a category above, or choose one in the first step.</p></div>
  <div class="wiz" id="wiz"><div class="card">
-  <div id="buddy" class="buddy hide" aria-live="polite"></div><div class="prog"><span></span><span></span><span></span><span></span></div>
+  <div id="buddy" class="buddy hide" aria-live="polite"></div><div class="prog"><span></span><span></span><span></span><span></span><span></span></div>
   <form id="f" novalidate>
   <div class="step" data-s="1"><h3>1. Story details</h3>
    <label for="category">Category</label><select id="category" name="category" required><option value="">Choose…</option></select>
@@ -203,20 +203,19 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
    <div id="addr"><label for="address">Full delivery address</label><textarea id="address" name="address" rows="2"></textarea>
    <div class="row"><div><label for="city">City</label><input id="city" name="city"></div><div><label for="state">State</label><input id="state" name="state"></div></div>
    <label for="pin">PIN code</label><input id="pin" name="pin" inputmode="numeric" maxlength="6"></div></div>
-  <div class="step hide pay" data-s="4"><h3>4. Payment</h3>
+  <div class="step hide bill" data-s="4"><h3>4. Your bill</h3><p class="small">Please check everything below. Nothing is charged until you confirm.</p><dl id="lines"></dl><p class="small" id="est"></p><p class="small">This is an estimate. The final quotation may change if your custom specifications need extra work, and we'll confirm with you first.</p></div>
+  <div class="step hide pay" data-s="5"><h3>5. Payment</h3>
    <p>Your order is <b id="oid"></b>. Total to pay: <b id="payTot"></b></p>
    <div class="grid g2"><div><div class="lbl">Bank transfer</div><pre id="bank"></pre><div class="lbl">UPI ID</div><pre id="upi"></pre></div><div><div id="qrBox"></div></div></div>
    <p class="small" id="payIns"></p>
    <label for="txn">Transaction ID / reference number</label><input id="txn" required>
    <label for="shot">Payment screenshot</label><input id="shot" type="file" accept="image/jpeg,image/png,image/webp" required>
    <p class="small">We check every payment by hand. Your order is marked paid only after we verify it.</p></div>
-  <div class="step hide" data-s="5" style="text-align:center"><div id="celeb"></div><h3>Your story is officially on its way to becoming magical!</h3>
+  <div class="step hide" data-s="6" style="text-align:center"><div id="celeb"></div><h3>Your story is officially on its way to becoming magical!</h3>
    <p>Your order ID is <b id="doneId"></b>. Save it to track your order. We've sent a confirmation if email is set up on our side.</p><a class="btn" href="#track" data-a="trackNow">Track this order</a></div>
   <div class="err hide" id="ferr" role="alert"></div>
   <div class="nav2" id="nav2"><button type="button" class="btn ghost" data-a="back">Back</button><button type="button" class="btn" data-a="next">Continue</button></div>
-  </form></div>
-  <aside class="card sum" id="sum"><h3>Your price</h3><dl id="lines"></dl><p class="small" id="est"></p>
-   <p class="small">This is an estimate. The final quotation may change if your custom specifications need extra work, and we'll confirm with you first.</p></aside></div>
+  </form></div></div>
 </div></section>
 
 <section id="track" class="band"><div class="wrap" style="max-width:720px"><div class="ttl"><h2>Track your order</h2><p>Enter your order ID and the email or phone you used.</p></div>
@@ -248,7 +247,7 @@ footer{padding:36px 0;text-align:center;color:var(--soft);font-size:.9rem}
 <dialog id="dlg"><button class="x" data-a="close" aria-label="Close">×</button><div class="dlg" id="dbody"></div></dialog>
 
 <div id="rd" class="rd hide" role="dialog" aria-modal="true" aria-label="Storybook reader">
- <div class="rbar"><b id="rt"></b><span id="rp"></span><button data-a="rfs" aria-label="Full screen">⛶</button><button data-a="rclose" aria-label="Close reader">✕</button></div>
+ <div class="rbar"><b id="rt"></b><span id="rp"></span><button class="rcust" data-a="rcust">Customise like this</button><button data-a="rfs" aria-label="Full screen">⛶</button><button data-a="rclose" aria-label="Close reader">✕</button></div>
  <div class="rstage" id="rs"><button class="rnav l" data-a="rprev" aria-label="Previous page">‹</button><div class="book" id="bk"></div><button class="rnav r" data-a="rnext" aria-label="Next page">›</button></div>
  <div class="rfoot"><div class="rprog"><i id="rpi"></i></div></div></div>
 <dialog id="edlg"><button class="x" data-a="eclose" aria-label="Close">×</button><div style="padding:26px">
@@ -299,31 +298,31 @@ function openBook(id){$('#dbody').className='dlg';const s=samples.find(x=>x.id==
 function pick(c){pickedCat=c;buddy(c);$('#category').value=c;$('#wiz').classList.remove('hide');go(1);$('#customise').scrollIntoView();charRows()}
 function charRows(){const n=Math.min(12,Math.max(1,+$('#characters').value||1)),old=$$('#chars .cr').map(r=>[r.querySelector('.cn').value,r.querySelector('.ca').value]);
  $('#chars').innerHTML=Array.from({length:n},(_,i)=>`<div class="row cr"><div><label>Character ${i+1} name</label><input class="cn" required value="${esc(old[i]?.[0])}"></div><div><label>Age (if applicable)</label><input class="ca" value="${esc(old[i]?.[1])}"></div></div>`).join('')}
-function go(n){step=n;$$('.step').forEach(s=>s.classList.toggle('hide',s.dataset.s!=n));$$('.prog span').forEach((s,i)=>s.classList.toggle('on',i<Math.min(n,4)));
- $('#nav2').classList.toggle('hide',n==5);$('#nav2 [data-a=back]').classList.toggle('hide',n==1||n==4);$('#nav2 [data-a=next]').textContent=n==3?'Review & go to payment':n==4?'Submit payment':'Continue';
- $('#sum').classList.toggle('hide',n==5);if(n==5)celebrate($('#celeb'));$('#ferr').classList.add('hide')}
+function go(n){step=n;$$('.step').forEach(s=>s.classList.toggle('hide',s.dataset.s!=n));$$('.prog span').forEach((s,i)=>s.classList.toggle('on',i<Math.min(n,5)));
+ $('#nav2').classList.toggle('hide',n==6);$('#nav2 [data-a=back]').classList.toggle('hide',n==1||n==5);$('#nav2 [data-a=next]').textContent=n==3?'Review your bill':n==4?'Confirm & continue to payment':n==5?'Submit payment':'Continue';
+ if(n==6)celebrate($('#celeb'));$('#ferr').classList.add('hide')}
 const fd=()=>{const f=$('#f'),g=n=>f.elements[n]?.value,d={};['category','story','special','size','sizeNote','deliveryDate','name','phone','email','address','city','state','pin'].forEach(k=>d[k]=(g(k)||'').trim());
  d.characters=+g('characters');d.pages=+g('pages');d.quality=f.elements.quality.value;d.format=f.elements.format.value;d.urgent=!!f.elements.urgent.value;d.consent=f.elements.consent.checked;
  d.characterList=$$('#chars .cr').map(r=>({name:r.querySelector('.cn').value.trim(),age:r.querySelector('.ca').value.trim()}));return d};
-let qt;function quote(){clearTimeout(qt);qt=setTimeout(async()=>{const d=fd(),physical=d.format!='pdf';$('#addr').classList.toggle('hide',!physical);$$('#addr [name]').forEach(e=>e.required=physical&&e.name!='pin'||e.name=='pin'&&physical);
- $('#customSize').classList.toggle('hide',d.size!='custom');
- try{price=await api('/api/price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})}catch{return}
- const L=[['Character customisation',price.characters],['Printing',price.printing],['Premium quality',price.premium],['Urgent order',price.urgent],['Shipping'+(price.shipping?.source=='delhivery'?' (Delhivery)':''),price.shipping?.source=='pending'?'Enter PIN code':price.deliveryToBeQuoted?'To be quoted':price.delivery],['Creative & book preparation',price.creative]].filter(x=>x[1]!==0);
- $('#lines').innerHTML=L.map(x=>`<div><dt>${x[0]}</dt><dd style="margin:0">${typeof x[1]=='number'?inr(x[1]):x[1]}</dd></div>`).join('')+`<div class="tot"><dt>Estimated total</dt><dd style="margin:0">${inr(price.total)}</dd></div>`;
- $('#est').textContent=(physical?'Estimated delivery: ':'Estimated PDF delivery: ')+new Date(price.estDelivery).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+(d.deliveryDate&&d.deliveryDate<price.estDelivery?'. Your requested date is earlier than we can promise; we will confirm with you.':'')+(price.deliveryToBeQuoted?' Shipping for your PIN code will be quoted to you separately.':'')+(price.shipping?.note?' '+price.shipping.note+'.':'')},200)}
+function quote(){const d=fd(),physical=d.format!='pdf';$('#addr').classList.toggle('hide',!physical);$$('#addr [name]').forEach(e=>e.required=physical);$('#customSize').classList.toggle('hide',d.size!='custom')}
+async function showBill(){const d=fd(),physical=d.format!='pdf';price=await api('/api/price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+ const L=[['Character customisation',price.characters],['Printing',price.printing],['Premium quality',price.premium],['Urgent order',price.urgent],['Shipping'+(price.shipping?.source=='delhivery'?' (Delhivery)':''),price.deliveryToBeQuoted?'To be quoted':price.delivery],['Creative & book preparation',price.creative]].filter(x=>x[1]!==0&&!(x[0]=='Shipping'&&!physical));
+ $('#lines').innerHTML=L.map(x=>`<div><dt>${x[0]}</dt><dd style="margin:0">${typeof x[1]=='number'?inr(x[1]):x[1]}</dd></div>`).join('')+`<div class="tot"><dt>${price.deliveryToBeQuoted?'Total (before shipping)':'Total'}</dt><dd style="margin:0">${inr(price.total)}</dd></div>`;
+ $('#est').textContent=(physical?'Estimated delivery: ':'Estimated PDF delivery: ')+new Date(price.estDelivery).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+'.'+(d.deliveryDate&&d.deliveryDate<price.estDelivery?' Your requested date is earlier than we can promise; we will confirm with you.':'')+(price.deliveryToBeQuoted?' Shipping for your PIN code will be quoted to you separately.':'')+(price.shipping?.note?' '+price.shipping.note+'.':'')}
 $('#f').addEventListener('input',e=>{if(e.target.id=='characters')charRows();quote()});$('#f').addEventListener('change',quote);
 const ferr=m=>{$('#ferr').textContent=m;$('#ferr').classList.remove('hide')};
 async function next(){
- if(step<4){const els=$$(`.step[data-s="${step}"] [name],.step[data-s="${step}"] .cn`);for(const e of els)if(!e.disabled&&!e.checkValidity()){e.reportValidity();return}
-  if(step==3&&!/^\d{6}$/.test($('#pin').value||'000000')&&fd().format!='pdf')return ferr('PIN code must be 6 digits');
-  if(step==3&&price?.shipping?.serviceable===false)return ferr(price.shipping.note);
-  if(step==3){const b=$('#nav2 [data-a=next]');b.disabled=true;try{const f=new FormData();f.append('data',JSON.stringify(fd()));[...$('#photos').files].forEach(p=>f.append('photos',p));const r=await api('/api/orders',{method:'POST',body:f});orderId=r.id;price=r.pricing;
-   $('#oid').textContent=orderId;$('#payTot').textContent=inr(price.total)+(price.deliveryToBeQuoted?' + courier (we will quote this)':'');const p=cfg.payment;$('#bank').textContent=p.bank;$('#upi').textContent=p.upi;$('#payIns').textContent=p.instructions;
-   $('#qrBox').innerHTML=p.qr?`<img class="qr" src="${esc(p.qr)}" alt="Payment QR code">`:'<div class="qr">Payment QR code will appear here</div>';go(4)}catch(e){ferr(e.message)}b.disabled=false;return}
-  return go(step+1)}
+ const nb=$('#nav2 [data-a=next]');
+ if(step<=3){const els=$$(`.step[data-s="${step}"] [name],.step[data-s="${step}"] .cn`);for(const e of els)if(!e.disabled&&!e.checkValidity()){e.reportValidity();return}
+  if(step<3)return go(step+1);
+  if(fd().format!='pdf'&&!/^\d{6}$/.test($('#pin').value))return ferr('PIN code must be 6 digits');
+  nb.disabled=true;try{await showBill();if(price.shipping?.serviceable===false)ferr(price.shipping.note);else go(4)}catch(e){ferr(e.message)}nb.disabled=false;return}
+ if(step==4){nb.disabled=true;try{const f=new FormData();f.append('data',JSON.stringify(fd()));[...$('#photos').files].forEach(p=>f.append('photos',p));const r=await api('/api/orders',{method:'POST',body:f});orderId=r.id;price=r.pricing;
+   $('#oid').textContent=orderId;$('#payTot').textContent=inr(price.total)+(price.deliveryToBeQuoted?' + shipping (we will quote this)':'');const p=cfg.payment;$('#bank').textContent=p.bank;$('#upi').textContent=p.upi;$('#payIns').textContent=p.instructions;
+   $('#qrBox').innerHTML=p.qr?`<img class="qr" src="${esc(p.qr)}" alt="Payment QR code">`:'<div class="qr">Payment QR code will appear here</div>';go(5)}catch(e){ferr(e.message)}nb.disabled=false;return}
  if(!$('#txn').value.trim()||!$('#shot').files[0])return ferr('Add your transaction ID and a payment screenshot');
  const f=new FormData();f.append('email',$('#email').value);f.append('txn',$('#txn').value);f.append('screenshot',$('#shot').files[0]);
- try{await api(`/api/orders/${orderId}/payment`,{method:'POST',body:f});$('#doneId').textContent=orderId;go(5)}catch(e){ferr(e.message)}}
+ nb.disabled=true;try{await api(`/api/orders/${orderId}/payment`,{method:'POST',body:f});$('#doneId').textContent=orderId;go(6)}catch(e){ferr(e.message)}nb.disabled=false}
 
 /* tracking */
 $('#tf').addEventListener('submit',async e=>{e.preventDefault();try{const o=await api('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:$('#tid').value,contact:$('#tc').value})});
@@ -333,7 +332,7 @@ $('#tf').addEventListener('submit',async e=>{e.preventDefault();try{const o=awai
 $('#cf').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#cn').value,email:$('#ce').value,message:$('#cm').value})});$('#cmsg').innerHTML='<p class="okk">Thank you! Your message has been received.</p>';e.target.reset()}catch(x){$('#cmsg').innerHTML=`<p class="err">${esc(x.message)}</p>`}});
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
- if(a=='menu')$('#menu').classList.toggle('open');if(a=='pick')pick(t.dataset.c);if(a=='filter'){filter=t.dataset.c;loadSamples()}if(a=='book')openBook(t.dataset.id);
+ if(a=='menu')$('#menu').classList.toggle('open');if(a=='pick')pick(t.dataset.c);if(a=='filter'){filter=t.dataset.c;loadSamples()}if(a=='book'){const sm=samples.find(x=>x.id==t.dataset.id);sm?.readable?openReader(sm.id):openBook(sm.id)}
  if(a=='close')$('#dlg').close();if(a=='thumb')$('#view img').src=t.src;if(a=='next')next();if(a=='back')go(step-1);if(a=='admin'){e.preventDefault();location.href='/admin'}
  if(a=='trackNow'){$('#tid').value=orderId;$('#tc').value=$('#email').value}});
 $$('#menu a').forEach(a=>a.addEventListener('click',()=>$('#menu').classList.remove('open')));
@@ -377,7 +376,7 @@ function openBook(id){const s=samples.find(x=>x.id==id);$('#dbody').className='d
 const R={P:[],s:0,single:false,busy:false,max:0,r:.75,sw:0},rb=u=>u?`url("${u}")`:'none',PG=i=>R.P[i]||null;
 async function openReader(id){const s=samples.find(x=>x.id==id);try{const j=await api(`/api/samples/${id}/read`);R.P=[s.cover,...Array.from({length:j.count},(_,i)=>`/api/samples/${id}/page/${i}?t=${j.token}`)];
  const im=new Image();await new Promise(r=>{im.onload=im.onerror=r;im.src=R.P[0]});R.r=(im.naturalWidth/im.naturalHeight)||.75;
- $('#dlg').open&&$('#dlg').close();$('#rt').textContent=s.title;R.s=0;R.busy=false;$('#rd').classList.remove('hide');document.body.style.overflow='hidden';layout(true)}catch(e){toast(e.message)}}
+ $('#dlg').open&&$('#dlg').close();$('#rt').textContent=s.title;R.cat=s.category;R.s=0;R.busy=false;$('#rd').classList.remove('hide');document.body.style.overflow='hidden';layout(true)}catch(e){toast(e.message)}}
 function layout(first){const n=R.P.length,sw=innerWidth,sh=innerHeight-110,single=sw<760,was=R.single;
  if(!first&&single!=was)R.s=single?R.s*2:Math.ceil(R.s/2);R.single=single;R.max=single?n-1:Math.floor(n/2);R.s=Math.min(R.s,R.max);
  const pw=Math.max(120,Math.min(sh*R.r,single?sw-70:(sw-130)/2)),bk=$('#bk');bk.style.setProperty('--pw',pw+'px');bk.style.setProperty('--ph',pw/R.r+'px');
@@ -401,5 +400,5 @@ addEventListener('resize',()=>{if(!$('#rd').classList.contains('hide'))layout()}
 addEventListener('keydown',e=>{if($('#rd').classList.contains('hide'))return;if(e.key=='ArrowRight')turn(1);if(e.key=='ArrowLeft')turn(-1);if(e.key=='Escape'&&!document.fullscreenElement)closeReader();if(e.key=='f'||e.key=='F')fs()});
 const fs=()=>document.fullscreenElement?document.exitFullscreen():$('#rd').requestFullscreen?.();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
- if(a=='asec'){asec=t.dataset.k;af='All';loadArt()}if(a=='read')openReader(t.dataset.id);if(a=='rprev')turn(-1);if(a=='rnext')turn(1);if(a=='rclose')closeReader();if(a=='rfs')fs()});
+ if(a=='asec'){asec=t.dataset.k;af='All';loadArt()}if(a=='read')openReader(t.dataset.id);if(a=='rprev')turn(-1);if(a=='rnext')turn(1);if(a=='rclose')closeReader();if(a=='rcust'){const m={"Children's Stories":'Little Heroes','Friendship Stories':'Sisters & Besties','Love Stories':'Our Love Story'}[R.cat];closeReader();m?pick(m):$('#customise').scrollIntoView()}if(a=='rfs')fs()});
 </script></body></html>
